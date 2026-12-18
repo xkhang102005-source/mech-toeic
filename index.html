@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MechTOEIC — Từ vựng TOEIC 650 & Cơ khí CAE</title>
+
+  <!-- Cấu hình PWA & Tối ưu Safari iOS (iPhone 13 Add to Home Screen) -->
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MechTOEIC" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+
+  <!-- Tailwind CSS qua CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            abyss: '#090d16',
+            panel: '#111827',
+            card: '#151e30'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #090d16;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overscroll-behavior-y: none;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Vùng an toàn cho tai thỏ (Notch) & thanh Home trên iPhone 13 */
+    .safe-top {
+      padding-top: max(env(safe-area-inset-top), 12px);
+    }
+
+    .safe-bottom {
+      padding-bottom: max(env(safe-area-inset-bottom), 10px);
+    }
+
+    /* Ẩn thanh cuộn ngang cho thanh chọn Deck */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Hiệu ứng lật thẻ 3D mượt trên Safari iOS WebKit */
+    .card-scene {
+      perspective: 1200px;
+      -webkit-perspective: 1200px;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+    }
+
+    .card-inner.is-flipped {
+      transform: rotateY(180deg);
+      -webkit-transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.5rem;
+    }
+
+    .card-front {
+      transform: rotateY(0deg) translateZ(1px);
+      -webkit-transform: rotateY(0deg) translateZ(1px);
+    }
+
+    .card-back {
+      transform: rotateY(180deg) translateZ(1px);
+      -webkit-transform: rotateY(180deg) translateZ(1px);
+    }
+
+    .card-inner:not(.is-flipped) .card-back {
+      pointer-events: none;
+    }
+
+    .card-inner.is-flipped .card-front {
+      pointer-events: none;
+    }
+
+    /* Nền lưới kỹ thuật nhẹ phong cách CAD/CAE */
+    .bg-engineering {
+      background-color: #090d16;
+      background-image:
+        radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.09), transparent 42%),
+        radial-gradient(circle at 12% 88%, rgba(99, 102, 241, 0.09), transparent 45%);
+    }
+  </style>
+</head>
+
+<body class="bg-engineering text-slate-100 antialiased selection:bg-sky-500/30">
+  <!-- Khung ứng dụng tối ưu chiều cao động 100dvh của iPhone -->
+  <div class="mx-auto flex h-[100dvh] w-full max-w-md flex-col overflow-hidden">
+
+    <!-- HEADER + THỐNG KÊ MÀN HÌNH CHÍNH -->
+    <header class="safe-top shrink-0 px-4 pb-2">
+      <div class="flex items-center justify-between mb-2.5">
+        <div class="flex items-center gap-2.5">
+          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500/20 to-indigo-500/20 border border-sky-400/30 shadow-inner">
+            <!-- Biểu tượng Bánh răng Cơ khí -->
+            <svg class="h-5 w-5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base font-bold tracking-tight text-white leading-tight">MechTOEIC</h1>
+            <p class="text-[11px] text-slate-400 leading-tight">TOEIC 650 · CAD · CAE Abaqus</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button
+            id="btn-daily-goal"
+            type="button"
+            title="Chỉnh số từ mới mở khóa mỗi ngày"
+            class="rounded-full bg-sky-500/15 border border-sky-400/35 px-2.5 py-1 text-[11px] font-semibold text-sky-300 active:scale-95 transition"
+          >
+            20 từ mới/ngày
+          </button>
+          <span id="total-vocab-pill" class="rounded-full bg-slate-800/90 border border-slate-700/70 px-2.5 py-1 text-[11px] font-medium text-slate-300">
+            1928 từ
+          </span>
+        </div>
+      </div>
+
+      <!-- 3 Ô thống kê trực quan trên màn hình chính -->
+      <div class="grid grid-cols-3 gap-2 mb-2.5">
+        <div class="rounded-2xl bg-slate-900/85 border border-slate-800/90 px-3 py-2 text-center shadow-sm">
+          <div id="stat-due" class="text-lg font-extrabold text-sky-400 leading-snug">0</div>
+          <div class="text-[11px] font-medium text-slate-400">Cần ôn hôm nay</div>
+        </div>
+        <div class="rounded-2xl bg-slate-900/85 border border-slate-800/90 px-3 py-2 text-center shadow-sm">
+          <div id="stat-mastered" class="text-lg font-extrabold text-emerald-400 leading-snug">0</div>
+          <div class="text-[11px] font-medium text-slate-400">Đã thuộc</div>
+        </div>
+        <div class="rounded-2xl bg-slate-900/85 border border-slate-800/90 px-3 py-2 text-center shadow-sm">
+          <div class="flex items-center justify-center gap-1">
+            <span class="text-sm">🔥</span>
+            <span id="stat-streak" class="text-lg font-extrabold text-amber-400 leading-snug">0</span>
+          </div>
+          <div class="text-[11px] font-medium text-slate-400">Ngày Streak</div>
+        </div>
+      </div>
+
+      <!-- Thanh chọn Bộ từ (Decks) vuốt ngang -->
+      <div id="deck-selector" class="no-scrollbar flex items-center gap-2 overflow-x-auto py-0.5">
+        <button data-deck="Tất cả" class="deck-btn shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition active:scale-95">
+          Tất cả
+        </button>
+        <button data-deck="TOEIC 650" class="deck-btn shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition active:scale-95">
+          TOEIC 650
+        </button>
+        <button data-deck="Cơ khí & CAD" class="deck-btn shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition active:scale-95">
+          Cơ khí &amp; CAD
+        </button>
+        <button data-deck="CAE & Mô phỏng" class="deck-btn shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition active:scale-95">
+          CAE &amp; Mô phỏng
+        </button>
+      </div>
+    </header>
+
+    <!-- KHU VỰC NỘI DUNG CHÍNH -->
+    <main class="relative flex flex-1 flex-col min-h-0 px-4 pt-1 pb-2">
+
+      <!-- ==================== VIEW 1: HỌC FLASHCARD (SRS) ==================== -->
+      <section id="view-study" class="flex flex-1 flex-col min-h-0">
+        <!-- Thanh tiến độ phiên học -->
+        <div class="mb-2 flex items-center justify-between text-xs text-slate-400">
+          <span id="session-counter">Đang tải thẻ...</span>
+          <span id="session-deck-label" class="font-medium text-slate-300">Bộ: Tất cả</span>
+        </div>
+        <div class="mb-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-800/90">
+          <div id="session-progress-bar" class="h-full rounded-full bg-gradient-to-r from-sky-400 to-indigo-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- Vùng thẻ Flashcard 3D -->
+        <div id="study-stage" class="flex flex-1 flex-col min-h-0">
+          <div id="flashcard-touch-area" class="card-scene relative flex-1 min-h-[250px] cursor-pointer select-none">
+            <!-- Nhãn phản hồi khi vuốt trái / phải -->
+            <div id="swipe-badge-left" class="pointer-events-none absolute left-4 top-4 z-20 rounded-xl border-2 border-rose-400 bg-rose-500/20 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-rose-300 opacity-0 transition-opacity">
+              Quên · Học lại
+            </div>
+            <div id="swipe-badge-right" class="pointer-events-none absolute right-4 top-4 z-20 rounded-xl border-2 border-emerald-400 bg-emerald-500/20 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-emerald-300 opacity-0 transition-opacity">
+              Dễ · Đã nhớ
+            </div>
+
+            <div id="flashcard-inner" class="card-inner">
+              <!-- MẶT TRƯỚC: Từ tiếng Anh + IPA + Nút phát âm en-US -->
+              <div class="card-face card-front flex flex-col justify-between bg-gradient-to-b from-slate-800/95 to-slate-900/98 border border-slate-700/80 p-5 shadow-2xl">
+                <div class="flex items-center justify-between">
+                  <span id="card-deck-front" class="rounded-full px-2.5 py-1 text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                    TOEIC 650
+                  </span>
+                  <span id="card-srs-badge" class="rounded-full bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-slate-400 border border-slate-700/70">
+                    Thẻ mới
+                  </span>
+                </div>
+
+                <div class="my-auto flex flex-col items-center text-center px-2">
+                  <h2 id="card-word" class="text-3xl font-extrabold tracking-tight text-white break-words leading-tight mb-2">
+                    specification
+                  </h2>
+                  <p id="card-ipa" class="font-mono text-base text-sky-300/90 mb-5">
+                    /ˌspesɪfɪˈkeɪʃn/
+                  </p>
+                  <button
+                    id="btn-speak-front"
+                    type="button"
+                    aria-label="Nghe phát âm tiếng Anh Mỹ"
+                    class="flex items-center gap-2 rounded-2xl bg-sky-500/15 hover:bg-sky-500/25 active:scale-95 border border-sky-400/35 px-4 py-2.5 text-sm font-semibold text-sky-300 transition shadow-sm"
+                  >
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" fill-opacity="0.2" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+                    </svg>
+                    <span>Phát âm (US)</span>
+                  </button>
+                </div>
+
+                <div class="text-center text-xs text-slate-400/90">
+                  Chạm vào thẻ để lật mặt sau ↻
+                </div>
+              </div>
+
+              <!-- MẶT SAU: Loại từ + Nghĩa tiếng Việt + Câu ví dụ + Dịch nghĩa -->
+              <div class="card-face card-back flex flex-col justify-between bg-gradient-to-b from-slate-800/95 to-slate-900/98 border border-indigo-500/40 p-5 shadow-2xl overflow-y-auto">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span id="card-pos" class="shrink-0 rounded-lg bg-indigo-500/20 border border-indigo-400/35 px-2.5 py-0.5 text-xs font-bold text-indigo-300">
+                      n.
+                    </span>
+                    <span id="card-word-back" class="truncate text-sm font-semibold text-slate-300">
+                      specification
+                    </span>
+                  </div>
+                  <button
+                    id="btn-speak-back"
+                    type="button"
+                    aria-label="Nghe lại từ"
+                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-800 border border-slate-700 text-sky-300 active:scale-90 transition"
+                  >
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="my-auto py-2">
+                  <div class="text-[11px] uppercase tracking-wider text-slate-400 mb-1">Nghĩa tiếng Việt</div>
+                  <h3 id="card-meaning" class="text-xl font-bold text-emerald-300 leading-snug mb-4">
+                    Thông số kỹ thuật, bản đặc tả
+                  </h3>
+
+                  <div class="rounded-2xl bg-slate-950/65 border border-slate-800 p-3.5">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Ví dụ thực tế</span>
+                      <button
+                        id="btn-speak-example"
+                        type="button"
+                        class="flex items-center gap-1 rounded-lg bg-slate-800/90 px-2 py-1 text-[11px] font-medium text-slate-300 active:scale-95"
+                      >
+                        <svg class="h-3.5 w-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07" />
+                        </svg>
+                        <span>Nghe câu</span>
+                      </button>
+                    </div>
+                    <p id="card-example" class="text-sm font-medium text-slate-100 leading-relaxed mb-1.5">
+                      All machined parts must meet the client's exact technical specifications before shipment.
+                    </p>
+                    <p id="card-example-vi" class="text-xs text-slate-400 leading-relaxed italic">
+                      Tất cả các chi tiết gia công phải đáp ứng đúng thông số kỹ thuật của khách hàng trước khi xuất xưởng.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="text-center text-[11px] text-slate-400">
+                  Chạm để lật lại · Chọn mức độ nhớ bên dưới
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 NÚT ĐÁNH GIÁ SRS Ở DƯỚI CÙNG (Tối ưu ngón cái bấm 1 tay) -->
+          <div id="srs-buttons" class="mt-3 grid grid-cols-3 gap-2.5 shrink-0">
+            <button
+              type="button"
+              data-rate="forgot"
+              class="srs-rate-btn flex flex-col items-center justify-center rounded-2xl bg-rose-500/15 border border-rose-500/40 py-3 px-2 active:scale-95 active:bg-rose-500/30 transition"
+            >
+              <span class="text-sm font-bold text-rose-300">Quên</span>
+              <span class="text-[11px] font-medium text-rose-400/90 mt-0.5">Học lại</span>
+            </button>
+
+            <button
+              type="button"
+              data-rate="hard"
+              class="srs-rate-btn flex flex-col items-center justify-center rounded-2xl bg-amber-500/15 border border-amber-500/40 py-3 px-2 active:scale-95 active:bg-amber-500/30 transition"
+            >
+              <span class="text-sm font-bold text-amber-300">Khó</span>
+              <span class="text-[11px] font-medium text-amber-400/90 mt-0.5">+1 ngày</span>
+            </button>
+
+            <button
+              type="button"
+              data-rate="easy"
+              class="srs-rate-btn flex flex-col items-center justify-center rounded-2xl bg-emerald-500/15 border border-emerald-500/40 py-3 px-2 active:scale-95 active:bg-emerald-500/30 transition"
+            >
+              <span class="text-sm font-bold text-emerald-300">Dễ</span>
+              <span id="easy-interval-label" class="text-[11px] font-medium text-emerald-400/90 mt-0.5">+3 ngày</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Màn hình Hoàn thành hết thẻ cần ôn hôm nay -->
+        <div id="study-complete" class="hidden flex-1 flex-col items-center justify-center rounded-3xl bg-slate-900/90 border border-slate-800 p-6 text-center">
+          <div class="mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/15 border border-emerald-400/30 text-3xl">
+            🎯
+          </div>
+          <h2 class="text-xl font-bold text-white mb-1.5">Hoàn thành ôn tập hôm nay!</h2>
+          <p id="complete-desc" class="text-sm text-slate-400 mb-6 leading-relaxed">
+            Bạn đã xử lý hết tất cả các thẻ đến hạn trong bộ từ này. Hãy duy trì Streak mỗi ngày nhé!
+          </p>
+          <div class="flex w-full flex-col gap-2.5">
+            <button
+              id="btn-unlock-more"
+              type="button"
+              class="w-full rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-98 py-3.5 px-4 text-sm font-extrabold text-slate-950 transition shadow-lg shadow-emerald-500/20"
+            >
+              ➕ Học thêm 20 từ mới ngay hôm nay
+            </button>
+            <button
+              id="btn-practice-ahead"
+              type="button"
+              class="w-full rounded-2xl bg-sky-500/20 border border-sky-400/40 active:scale-98 py-3 px-4 text-sm font-bold text-sky-300 transition"
+            >
+              🔄 Ôn tập ngẫu nhiên các từ đã học
+            </button>
+            <button
+              id="btn-go-quiz"
+              type="button"
+              class="w-full rounded-2xl bg-slate-800 border border-slate-700 active:scale-98 py-3 px-4 text-sm font-semibold text-slate-200 transition"
+            >
+              ⚡ Chuyển sang Trắc nghiệm 10 câu
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: TRẮC NGHIỆM NHANH (10 CÂU) ==================== -->
+      <section id="view-quiz" class="hidden flex-1 flex-col min-h-0">
+        <!-- Khu vực đang làm Quiz -->
+        <div id="quiz-active" class="flex flex-1 flex-col min-h-0">
+          <div class="mb-2 flex items-center justify-between text-xs">
+            <span id="quiz-progress-text" class="font-semibold text-slate-300">Câu 1 / 10</span>
+            <span id="quiz-score-badge" class="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 font-bold text-emerald-300">
+              Đúng: 0
+            </span>
+          </div>
+          <div class="mb-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+            <div id="quiz-progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-sky-400 transition-all duration-300" style="width: 10%"></div>
+          </div>
+
+          <!-- Đề bài -->
+          <div class="rounded-3xl bg-slate-900/95 border border-slate-800 p-4 mb-3 text-center shrink-0">
+            <div class="flex items-center justify-between mb-2">
+              <span id="quiz-deck-tag" class="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] font-medium text-sky-300">
+                TOEIC 650
+              </span>
+              <span id="quiz-pos-tag" class="rounded-md bg-indigo-500/15 px-2 py-0.5 text-[11px] font-bold text-indigo-300">
+                n.
+              </span>
+            </div>
+            <div class="flex items-center justify-center gap-2.5 my-1">
+              <h2 id="quiz-word" class="text-2xl font-extrabold text-white">specification</h2>
+              <button
+                id="btn-quiz-speak"
+                type="button"
+                aria-label="Nghe từ"
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-300 active:scale-90"
+              >
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07" />
+                </svg>
+              </button>
+            </div>
+            <p id="quiz-ipa" class="font-mono text-xs text-slate-400">/ˌspesɪfɪˈkeɪʃn/</p>
+          </div>
+
+          <!-- 4 Đáp án tiếng Việt tối ưu vùng ngón tay cái -->
+          <div id="quiz-options" class="flex flex-1 flex-col justify-center gap-2.5 overflow-y-auto py-1">
+            <!-- Render động bởi app.js -->
+          </div>
+
+          <!-- Phản hồi & nút Câu tiếp theo -->
+          <div id="quiz-next-wrap" class="mt-2.5 hidden shrink-0">
+            <button
+              id="btn-quiz-next"
+              type="button"
+              class="w-full rounded-2xl bg-sky-500 active:scale-98 py-3.5 text-sm font-extrabold text-slate-950 shadow-lg shadow-sky-500/20 transition"
+            >
+              Câu tiếp theo →
+            </button>
+          </div>
+        </div>
+
+        <!-- Khu vực Kết quả sau 10 câu -->
+        <div id="quiz-result" class="hidden flex-1 flex-col justify-between rounded-3xl bg-slate-900/95 border border-slate-800 p-5 overflow-y-auto">
+          <div class="text-center my-auto">
+            <div class="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-sky-500/20 to-emerald-500/20 border border-emerald-400/40">
+              <span id="quiz-final-score" class="text-2xl font-black text-emerald-300">10/10</span>
+            </div>
+            <h3 id="quiz-result-title" class="text-xl font-bold text-white mb-1">Xuất sắc!</h3>
+            <p id="quiz-result-msg" class="text-xs text-slate-400 mb-4">
+              Bạn đã nắm rất chắc nghĩa các thuật ngữ trong đợt kiểm tra này.
+            </p>
+
+            <!-- Danh sách từ làm sai (nếu có) -->
+            <div id="quiz-missed-box" class="hidden text-left rounded-2xl bg-slate-950/70 border border-slate-800 p-3 mb-4 max-h-44 overflow-y-auto">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-rose-400 mb-2">Cần xem lại:</div>
+              <ul id="quiz-missed-list" class="space-y-1.5 text-xs"></ul>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2.5 shrink-0">
+            <button
+              id="btn-quiz-restart"
+              type="button"
+              class="w-full rounded-2xl bg-sky-500 py-3.5 text-sm font-bold text-slate-950 active:scale-98 transition"
+            >
+              ⚡ Làm đề 10 câu mới
+            </button>
+            <button
+              id="btn-quiz-back-study"
+              type="button"
+              class="w-full rounded-2xl bg-slate-800 border border-slate-700 py-3 text-sm font-semibold text-slate-200 active:scale-98 transition"
+            >
+              Quay về học Flashcard
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: NHẬP TỪ MỚI (IMPORT JSON / CLIPBOARD) ==================== -->
+      <section id="view-import" class="hidden flex-1 flex-col min-h-0 overflow-y-auto pr-0.5 space-y-3">
+        <!-- Thẻ Nhập file JSON hoặc Dán Clipboard -->
+        <div class="rounded-3xl bg-slate-900/95 border border-slate-800 p-4">
+          <h2 class="text-base font-bold text-white mb-1">Bổ sung từ vựng mới</h2>
+          <p class="text-xs text-slate-400 mb-3 leading-relaxed">
+            Nhập file <code class="text-sky-300">.json</code> hoặc dán nhanh từ Clipboard (hỗ trợ cả JSON lẫn từng dòng kiểu <code class="text-emerald-300">từ | nghĩa</code> hoặc copy từ Excel).
+          </p>
+
+          <!-- Bộ từ mặc định khi dán nhanh không ghi cột deck -->
+          <div class="mb-3">
+            <label for="import-default-deck" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+              Bộ từ mặc định (nếu dữ liệu chưa gắn bộ)
+            </label>
+            <select
+              id="import-default-deck"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-xs font-semibold text-slate-100 focus:border-sky-400 focus:outline-none"
+            >
+              <option value="TOEIC 650">TOEIC 650</option>
+              <option value="Cơ khí & CAD">Cơ khí &amp; CAD</option>
+              <option value="CAE & Mô phỏng">CAE &amp; Mô phỏng</option>
+            </select>
+          </div>
+
+          <!-- Cách 1: Chọn file JSON -->
+          <label class="mb-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-slate-800/90 hover:bg-slate-800 border border-dashed border-sky-400/45 py-3 px-4 text-xs font-bold text-sky-300 active:scale-98 transition">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12L8 8m4-4l4 4" />
+            </svg>
+            <span>Chọn file JSON từ Điện thoại / Máy tính</span>
+            <input id="input-file-json" type="file" accept=".json,application/json,text/plain" class="hidden" />
+          </label>
+
+          <!-- Cách 2: Dán nhanh từ Clipboard -->
+          <div class="mb-2 flex items-center justify-between gap-2">
+            <button
+              id="btn-paste-clipboard"
+              type="button"
+              class="flex-1 rounded-xl bg-indigo-500/20 border border-indigo-400/35 py-2 px-3 text-xs font-semibold text-indigo-300 active:scale-95 transition"
+            >
+              📋 Dán từ Clipboard
+            </button>
+            <button
+              id="btn-insert-template"
+              type="button"
+              class="rounded-xl bg-slate-800 border border-slate-700 py-2 px-3 text-xs font-medium text-slate-300 active:scale-95 transition"
+            >
+              Mẫu ví dụ
+            </button>
+          </div>
+
+          <textarea
+            id="import-textarea"
+            rows="5"
+            placeholder='Dán mảng JSON hoặc gõ từng dòng:&#10;buckling | /ˈbʌklɪŋ/ | n. | Mất ổn định uốn dọc | CAE & Mô phỏng | Check buckling eigenvalues in Abaqus. | Kiểm tra trị riêng mất ổn định trong Abaqus.'
+            class="w-full rounded-2xl bg-slate-950/90 border border-slate-800 p-3 font-mono text-xs text-slate-200 placeholder-slate-500 focus:border-sky-400 focus:outline-none mb-2.5"
+          ></textarea>
+
+          <button
+            id="btn-submit-import"
+            type="button"
+            class="w-full rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-98 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-emerald-500/15 transition"
+          >
+            ➕ Lưu từ mới vào kho học
+          </button>
+        </div>
+
+        <!-- Quản lý kho từ & Sao lưu -->
+        <div class="rounded-3xl bg-slate-900/95 border border-slate-800 p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-sm font-bold text-white">Kho từ hiện tại &amp; Sao lưu</h3>
+            <span id="library-summary" class="text-[11px] text-slate-400">10 từ</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <button
+              id="btn-export-json"
+              type="button"
+              class="rounded-xl bg-slate-800 border border-slate-700 py-2.5 px-3 text-xs font-semibold text-sky-300 active:scale-95 transition"
+            >
+              ⬇️ Xuất file JSON
+            </button>
+            <button
+              id="btn-reset-data"
+              type="button"
+              class="rounded-xl bg-rose-500/10 border border-rose-500/30 py-2.5 px-3 text-xs font-semibold text-rose-300 active:scale-95 transition"
+            >
+              ♻️ Khôi phục mặc định
+            </button>
+          </div>
+
+          <!-- Tìm kiếm nhanh trong kho ~2000 từ -->
+          <div class="mb-2.5">
+            <input
+              id="vocab-search-input"
+              type="search"
+              placeholder="🔍 Tra nhanh từ tiếng Anh hoặc nghĩa tiếng Việt..."
+              class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:border-sky-400 focus:outline-none"
+            />
+          </div>
+
+          <!-- Danh sách tóm tắt các từ trong kho (phân trang mượt 60fps) -->
+          <div id="vocab-list-preview" class="max-h-56 space-y-1.5 overflow-y-auto pr-1">
+            <!-- Render động bởi app.js -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- THANH ĐIỀU HƯỚNG DƯỚI CÙNG (BOTTOM TAB BAR - VÙNG NGÓN CÁI IPHONE) -->
+    <nav class="safe-bottom shrink-0 border-t border-slate-800/90 bg-slate-950/90 backdrop-blur-md px-4 pt-2">
+      <div class="grid grid-cols-3 gap-2">
+        <button
+          type="button"
+          data-tab="study"
+          class="nav-tab-btn flex flex-col items-center justify-center rounded-2xl py-1.5 text-sky-400 transition active:scale-95"
+        >
+          <svg class="h-5 w-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="3" width="16" height="18" rx="3" />
+            <path stroke-linecap="round" d="M8 9h8M8 13h5" />
+          </svg>
+          <span class="text-[11px] font-bold">Flashcard</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="quiz"
+          class="nav-tab-btn flex flex-col items-center justify-center rounded-2xl py-1.5 text-slate-400 transition active:scale-95"
+        >
+          <svg class="h-5 w-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="text-[11px] font-bold">Trắc nghiệm</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="import"
+          class="nav-tab-btn flex flex-col items-center justify-center rounded-2xl py-1.5 text-slate-400 transition active:scale-95"
+        >
+          <svg class="h-5 w-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span class="text-[11px] font-bold">Nhập từ</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+  <!-- Toast thông báo gọn nhẹ -->
+  <div
+    id="toast"
+    class="pointer-events-none fixed left-1/2 top-14 z-50 -translate-x-1/2 transform rounded-2xl bg-slate-800/95 border border-sky-400/40 px-4 py-2.5 text-xs font-semibold text-white shadow-2xl opacity-0 transition-all duration-300"
+  >
+    Thông báo
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

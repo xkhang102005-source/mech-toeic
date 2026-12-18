@@ -1,0 +1,31 @@
+{
+  "name": "MechTOEIC - Từ vựng TOEIC 650 & Cơ khí CAE",
+  "short_name": "MechTOEIC",
+  "description": "Học từ vựng TOEIC 650 và Tiếng Anh chuyên ngành Cơ khí, CAD (Inventor), CAE (Abaqus, Lý thuyết dẻo) theo phương pháp Spaced Repetition.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
